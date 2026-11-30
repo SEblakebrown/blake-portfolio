@@ -1,0 +1,4 @@
+<section class="wrap"><h1>Your bag</h1>{% if cart.empty? %}<p>Your bag is empty.</p><a href="{{ routes.all_products_collection_url }}">Explore equipment</a>{% else %}<form action="{{ routes.cart_url }}" method="post">{% for line in cart.items %}<div class="panel"><a href="{{ line.url }}">{{ line.product.title | escape }} · {{ line.variant.title | escape }}</a><label>Quantity <input name="updates[]" type="number" min="0" value="{{ line.quantity }}"></label>{{ line.final_line_price | money }} · <a href="{{ line.url_to_remove }}">Remove</a></div>{% endfor %}{% for discount in cart.cart_level_discount_applications %}<p>{{ discount.title | escape }} −{{ discount.total_allocated_amount | money }}</p>{% endfor %}<h2>Subtotal {{ cart.total_price | money }}</h2><button name="update">Update bag</button> <button name="checkout">Checkout</button></form>{% endif %}</section>
+{% schema %}
+{"name":"bag","settings":[],"presets":[{"name":"bag"}]}
+{% endschema %}

@@ -1,0 +1,10 @@
+{"stage": "initial", "inventory": {"sku": "AC-PACK", "erp": 24, "channel": 24, "difference": 0}, "metrics": {"orders": 0, "successes": 0, "failures": 0, "discrepancies": 0}}
+{"stage": "503", "inventory": {"sku": "AC-PACK", "erp": 22, "channel": 24, "difference": -2}, "metrics": {"orders": 1, "successes": 0, "failures": 1, "discrepancies": 1}}
+{"stage": "duplicate", "inventory": {"sku": "AC-PACK", "erp": 22, "channel": 24, "difference": -2}, "metrics": {"orders": 1, "successes": 0, "failures": 1, "discrepancies": 1}}
+{"stage": "recovered", "inventory": {"sku": "AC-PACK", "erp": 22, "channel": 22, "difference": 0}, "metrics": {"orders": 1, "successes": 1, "failures": 1, "discrepancies": 0}}
+[{"platform": "shopify", "external_id": "demo-order-01", "total_cents": 23040, "line_total": 23040}]
+{"id": 1, "timestamp": "2026-11-30 21:17:51", "kind": "fault", "ref": "sandbox", "detail": "Next inventory write will return 503"}
+{"id": 2, "timestamp": "2026-11-30 21:17:51", "kind": "accepted", "ref": "demo-order-01", "detail": "ERP quantities and outbox committed together"}
+{"id": 3, "timestamp": "2026-11-30 21:17:51", "kind": "failure", "ref": "1", "detail": "Synthetic upstream 503"}
+{"id": 4, "timestamp": "2026-11-30 21:17:51", "kind": "duplicate", "ref": "demo-event-01", "detail": "Order already recorded"}
+{"id": 5, "timestamp": "2026-11-30 21:17:51", "kind": "synchronized", "ref": "1", "detail": "AC-PACK = 22"}

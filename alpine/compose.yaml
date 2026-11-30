@@ -1,0 +1,63 @@
+name: alpine-commerce
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: alpine
+      MARIADB_USER: alpine
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes: [mysql:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD","healthcheck.sh","--connect","--innodb_initialized"]
+      interval: 5s
+      retries: 30
+      timeout: 5s
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8080:80"]
+    environment: &wp
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: alpine
+      WORDPRESS_DB_USER: alpine
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+    volumes: &files
+      - wp:/var/www/html
+      - ./wordpress/theme:/var/www/html/wp-content/themes/alpine-field:ro
+      - ./wordpress/plugin:/var/www/html/wp-content/plugins/alpine-field:ro
+      - ./wordpress/seed.php:/opt/alpine-seed.php:ro
+  setup:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    depends_on: [wordpress]
+    volumes: *files
+    environment:
+      <<: *wp
+      WP_URL: ${WP_URL:-http://localhost:8080}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+    entrypoint: ["/bin/sh","-ec"]
+    command:
+      - |
+        until [ -s wp-config.php ]; do sleep 2; done
+        wp core is-installed || wp core install --url="$$WP_URL" --title="Alpine Commerce" --admin_user=fieldadmin --admin_password="$$ADMIN_PASSWORD" --admin_email=field@example.invalid --skip-email
+        wp plugin is-installed woocommerce || wp plugin install woocommerce
+        wp plugin activate woocommerce alpine-field
+        wp theme activate alpine-field
+        wp rewrite structure '/%postname%/'
+        wp eval-file /opt/alpine-seed.php
+  operations:
+    build: .
+    env_file: .env
+    ports: ["127.0.0.1:8769:8000"]
+    volumes: [ledger:/srv/data]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+volumes:
+  mysql: {}
+  wp: {}
+  ledger: {}

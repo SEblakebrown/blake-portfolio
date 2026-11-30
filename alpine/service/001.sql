@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS stock(sku TEXT PRIMARY KEY, erp INTEGER NOT NULL CHECK(erp>=0), channel INTEGER NOT NULL CHECK(channel>=0), cents INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS orders(platform TEXT, external_id TEXT, total_cents INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'received', PRIMARY KEY(platform,external_id));
+CREATE TABLE IF NOT EXISTS lines(platform TEXT, external_id TEXT, sku TEXT REFERENCES stock, quantity INTEGER CHECK(quantity>0), unit_cents INTEGER NOT NULL, PRIMARY KEY(platform,external_id,sku),FOREIGN KEY(platform,external_id) REFERENCES orders);
+CREATE TABLE IF NOT EXISTS receipts(platform TEXT, event_id TEXT, external_id TEXT NOT NULL, PRIMARY KEY(platform,event_id));
+CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,sku TEXT REFERENCES stock,status TEXT NOT NULL DEFAULT 'queued',attempts INTEGER NOT NULL DEFAULT 0,due REAL NOT NULL DEFAULT 0,error TEXT DEFAULT '');
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, timestamp TEXT DEFAULT CURRENT_TIMESTAMP, kind TEXT NOT NULL, ref TEXT NOT NULL, detail TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS controls(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
+INSERT OR IGNORE INTO controls VALUES ('fail_next',0);
+CREATE VIEW IF NOT EXISTS reconciliation AS SELECT sku,erp,channel,erp-channel AS difference FROM stock;
+CREATE VIEW IF NOT EXISTS order_reconciliation AS SELECT o.platform,o.external_id,o.total_cents,COALESCE(SUM(l.quantity*l.unit_cents),0) AS line_total FROM orders o LEFT JOIN lines l USING(platform,external_id) GROUP BY o.platform,o.external_id;
+PRAGMA user_version=1;

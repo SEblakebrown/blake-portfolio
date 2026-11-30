@@ -1,0 +1,4 @@
+<section class="hero">{% if section.settings.image %}{{ section.settings.image | image_url: width: 1800 | image_tag: widths: '640,960,1440,1800', sizes: '100vw', fetchpriority: 'high' }}{% else %}<picture><source media="(max-width:700px)" srcset="{{ 'alpine-hero-small.webp' | asset_url }}"><img src="{{ 'alpine-hero.webp' | asset_url }}" alt="" width="1600" height="900" fetchpriority="high"></picture>{% endif %}<span class="kicker">Fort Collins / Field equipment</span><h1>{{ section.settings.heading | escape }}</h1><p>Trail layers, camp essentials and carry goods for the long way home.</p><a class="button" href="{{ routes.all_products_collection_url }}">Shop equipment</a></section>
+{% schema %}
+{"name":"field hero","settings":[{"type":"text","id":"heading","label":"Headline","default":"Made for the ridgeline."},{"type":"image_picker","id":"image","label":"Landscape"}],"presets":[{"name":"field hero"}]}
+{% endschema %}
