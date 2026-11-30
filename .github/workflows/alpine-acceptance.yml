@@ -1,0 +1,33 @@
+name: Alpine acceptance
+on:
+  push:
+    branches: [feature/alpine-commerce-showcase]
+    paths: ['alpine/**', '.github/workflows/alpine-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: alpine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: pip install -r requirements.txt ruff
+      - run: ruff check --select E9,F63,F7,F82 service tests tools
+      - run: python tools/validate.py && python -m unittest discover -s tests -v && python -m tools.case
+      - run: find wordpress -name '*.php' -exec php -l {} \; | tee /tmp/php-check && ! grep -q 'Errors parsing' /tmp/php-check
+      - run: npm install --no-save playwright @shopify/cli lighthouse @axe-core/playwright
+      - run: npx shopify theme check --path shopify --fail-level error
+      - run: npx playwright install --with-deps chromium
+      - run: python tools/configure.py && docker compose up -d --build wordpress operations && docker compose run --rm setup
+      - run: node tests/browser.cjs && node tests/wordpress.cjs
+      - run: npx lighthouse http://localhost:8080 --chrome-flags='--headless --no-sandbox' --output=json --output-path=evidence/lighthouse.json --only-categories=performance,accessibility,best-practices,seo
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: alpine-evidence, path: alpine/evidence/}

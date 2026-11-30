@@ -1,0 +1,4 @@
+{% assign selection = section.settings.collection | default: collections.all %}<section class="wrap"><div class="kicker">The equipment edit</div><h2>Field essentials</h2><div class="grid">{% for item in selection.products limit: 4 %}{% render 'product-card', item: item %}{% endfor %}</div></section>
+{% schema %}
+{"name":"field selection","settings":[{"type":"collection","id":"collection","label":"Featured collection"}],"presets":[{"name":"field selection"}]}
+{% endschema %}

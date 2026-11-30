@@ -82,6 +82,9 @@ function Swarm(){
     <Block id="work-label" agent="LAYOUT" kind="tag" jsxLine={'<SectionNumber index={1} />'}><p className={styles.eyebrow}>01 / SELECTED WORK</p></Block>
     <Block id="work-heading" heading kind="title" agent="CODEX" jsxLine={'<SectionTitle>Engineering in practice.</SectionTitle>'}><h2>Engineering <em>in practice.</em></h2></Block>
     <div className={styles.cards}>
+     <Block id="work-alpine" agent="BUILDER" jsxLine={'<ProjectCard tech="Shopify + WordPress" />'}>
+      <article className={styles.card}><div className={styles.cardArt}>WP <span>×</span> Liquid</div><p className={styles.eyebrow}>COMMERCE ENGINEERING</p><h3>Alpine Commerce</h3><p>An outdoor outfitter with native storefronts and a recoverable inventory ledger.</p><a href="alpine-commerce.html">Explore case study ↗</a></article>
+     </Block>
      <Block id="work-cloud" agent="BUILDER" jsxLine={'<ProjectCard tech="AWS + Terraform" />'}>
       <article className={styles.card}><div className={styles.cardArt}>λ <span>→</span> AWS</div><p className={styles.eyebrow}>CLOUD INFRASTRUCTURE</p><h3>Serverless order quote API</h3><p>Python Lambda handler, IAM-protected endpoint and infrastructure as code.</p><a href="engineering-demos.html#lambda-demo">Explore demo ↗</a></article>
      </Block>

@@ -1,0 +1,9 @@
+services:
+  operations:
+    restart: unless-stopped
+    volumes:
+      - ./.secrets:/run/alpine:ro
+  db:
+    restart: unless-stopped
+  wordpress:
+    restart: unless-stopped

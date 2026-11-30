@@ -1,0 +1,1 @@
+<a class="card" href="{{ item.url }}">{% render 'product-art', item: item %}<h3>{{ item.title | escape }}</h3><span>From {{ item.price_min | money }}</span>{% unless item.available %} · Sold out{% endunless %}</a>
